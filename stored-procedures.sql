@@ -210,6 +210,12 @@ BEGIN
     DECLARE @StatusId INT;
     SELECT @StatusId = StatusId FROM dbo.ExpenseStatus WHERE StatusName = @StatusName;
     
+    IF @StatusId IS NULL
+    BEGIN
+        RAISERROR('Invalid status name provided: %s', 16, 1, @StatusName);
+        RETURN;
+    END
+    
     DECLARE @SubmittedAt DATETIME2 = NULL;
     IF @StatusName = 'Submitted'
         SET @SubmittedAt = SYSUTCDATETIME();
@@ -280,6 +286,12 @@ BEGIN
     DECLARE @StatusId INT;
     SELECT @StatusId = StatusId FROM dbo.ExpenseStatus WHERE StatusName = 'Approved';
     
+    IF @StatusId IS NULL
+    BEGIN
+        RAISERROR('Approved status not found in ExpenseStatus table', 16, 1);
+        RETURN;
+    END
+    
     UPDATE dbo.Expenses
     SET 
         StatusId = @StatusId,
@@ -301,6 +313,12 @@ BEGIN
     
     DECLARE @StatusId INT;
     SELECT @StatusId = StatusId FROM dbo.ExpenseStatus WHERE StatusName = 'Rejected';
+    
+    IF @StatusId IS NULL
+    BEGIN
+        RAISERROR('Rejected status not found in ExpenseStatus table', 16, 1);
+        RETURN;
+    END
     
     UPDATE dbo.Expenses
     SET 

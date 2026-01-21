@@ -15,11 +15,26 @@
     }
 
     function formatMessage(text) {
-        if (text.includes('<ul>') || text.includes('<li>')) {
-            return text;
+        // First escape all HTML
+        text = escapeHtml(text);
+        
+        // Then apply safe formatting transformations
+        // Bold text
+        text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        
+        // Numbered lists
+        text = text.replace(/(\d+\.\s.+?)(?=\n|$)/g, '<li>$1</li>');
+        if (text.includes('<li>')) {
+            text = text.replace(/(<li>[\s\S]+<\/li>)/g, '<ol>$1</ol>');
         }
         
-        text = escapeHtml(text);
+        // Bullet lists
+        text = text.replace(/^[-*]\s(.+?)$/gm, '<li>$1</li>');
+        if (text.includes('<li>') && !text.includes('<ol>')) {
+            text = text.replace(/(<li>[\s\S]+<\/li>)/g, '<ul>$1</ul>');
+        }
+        
+        // Line breaks
         text = text.replace(/\n/g, '<br>');
         
         return text;
