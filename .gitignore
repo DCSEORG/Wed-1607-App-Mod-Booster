@@ -1,0 +1,27 @@
+# .NET
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.userprefs
+.vs/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+env/
+venv/
+*.pyc
+
+# Backup files
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Note: app.zip should NOT be excluded as it's needed for deployment
