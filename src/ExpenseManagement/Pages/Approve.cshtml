@@ -1,0 +1,98 @@
+@page
+@model ApproveModel
+@{
+    ViewData["Title"] = "Approve Expenses";
+}
+
+<div class="page-header">
+    <h1>Approve Expenses</h1>
+    <p class="subtitle">Review and approve pending expense submissions</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success">
+        <strong>Success!</strong> @Model.SuccessMessage
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-error">
+        <strong>Error:</strong> @Model.ErrorMessage
+    </div>
+}
+
+<div class="card">
+    @if (Model.PendingExpenses.Any())
+    {
+        <div class="approval-grid">
+            @foreach (var expense in Model.PendingExpenses)
+            {
+                <div class="approval-card">
+                    <div class="approval-header">
+                        <div>
+                            <h3>Expense #@expense.ExpenseId</h3>
+                            <p class="user-info">
+                                Submitted by <strong>@expense.UserName</strong>
+                                @if (expense.SubmittedAt.HasValue)
+                                {
+                                    <span class="date">on @expense.SubmittedAt.Value.ToString("dd MMM yyyy")</span>
+                                }
+                            </p>
+                        </div>
+                        <div class="amount-badge">
+                            @expense.FormattedAmount
+                        </div>
+                    </div>
+
+                    <div class="approval-details">
+                        <div class="detail-row">
+                            <span class="label">Category:</span>
+                            <span class="value">
+                                <span class="badge badge-category">@expense.CategoryName</span>
+                            </span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Date:</span>
+                            <span class="value">@expense.ExpenseDate.ToString("dd MMM yyyy")</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(expense.Description))
+                        {
+                            <div class="detail-row">
+                                <span class="label">Description:</span>
+                                <span class="value">@expense.Description</span>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="approval-actions">
+                        <form method="post" style="display: inline;">
+                            <input type="hidden" name="expenseId" value="@expense.ExpenseId" />
+                            <button type="submit" asp-page-handler="Approve" class="btn btn-success">
+                                ✓ Approve
+                            </button>
+                            <button type="submit" asp-page-handler="Reject" class="btn btn-danger">
+                                ✗ Reject
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="approval-summary">
+            <strong>@Model.PendingExpenses.Count</strong> expenses pending approval
+            <span>Total Amount: £@Model.PendingExpenses.Sum(e => e.Amount).ToString("N2")</span>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-icon">✅</div>
+            <h3>All caught up!</h3>
+            <p>There are no pending expenses to review at this time.</p>
+            <a href="/" class="btn btn-primary">Back to Dashboard</a>
+        </div>
+    }
+</div>

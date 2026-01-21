@@ -1,0 +1,80 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="dashboard-header">
+    <h1>Expense Dashboard</h1>
+    <p class="subtitle">Add new expenses and track your spending</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success">
+        <strong>Success!</strong> @Model.SuccessMessage
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-error">
+        <strong>Error:</strong> @Model.ErrorMessage
+    </div>
+}
+
+<div class="card">
+    <h2>Add New Expense</h2>
+    <form method="post">
+        <div class="form-grid">
+            <div class="form-group">
+                <label asp-for="Amount">Amount (£)</label>
+                <input asp-for="Amount" type="number" step="0.01" min="0" class="form-control" required />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ExpenseDate">Date</label>
+                <input asp-for="ExpenseDate" type="date" class="form-control" required />
+            </div>
+
+            <div class="form-group full-width">
+                <label asp-for="CategoryId">Category</label>
+                <select asp-for="CategoryId" class="form-control" required>
+                    <option value="">-- Select Category --</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.CategoryId">@category.CategoryName</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group full-width">
+                <label asp-for="Description">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter expense details..."></textarea>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button type="submit" asp-page-handler="AddExpense" class="btn btn-secondary">Save as Draft</button>
+            <button type="submit" asp-page-handler="SubmitExpense" class="btn btn-primary">Submit for Approval</button>
+        </div>
+    </form>
+</div>
+
+<div class="dashboard-links">
+    <a href="/Expenses" class="link-card">
+        <div class="link-icon">📋</div>
+        <h3>View All Expenses</h3>
+        <p>Browse and manage your expenses</p>
+    </a>
+    <a href="/Approve" class="link-card">
+        <div class="link-icon">✅</div>
+        <h3>Approve Expenses</h3>
+        <p>Review and approve pending expenses</p>
+    </a>
+    <a href="/Chat" class="link-card">
+        <div class="link-icon">💬</div>
+        <h3>AI Assistant</h3>
+        <p>Chat with AI to manage expenses</p>
+    </a>
+</div>

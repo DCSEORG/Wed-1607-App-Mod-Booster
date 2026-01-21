@@ -1,0 +1,40 @@
+@page
+@model ChatModel
+@{
+    ViewData["Title"] = "AI Assistant";
+}
+
+<div class="page-header">
+    <h1>💬 AI Assistant</h1>
+    <p class="subtitle">Chat with AI to manage your expenses</p>
+</div>
+
+<div class="chat-container">
+    <div id="chat-messages" class="chat-messages">
+        <div class="message bot-message">
+            <div class="message-content">
+                <strong>AI Assistant:</strong> Hello! I can help you with:
+                <ul>
+                    <li>View all expenses or expenses by status</li>
+                    <li>Create new expenses</li>
+                    <li>Approve or reject expenses</li>
+                </ul>
+                Try asking: "Show me all submitted expenses" or "Create an expense for £50 for travel"
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-input-container">
+        <input type="text" id="chat-input" class="chat-input" placeholder="Type your message..." />
+        <button id="send-button" class="btn btn-primary">Send</button>
+    </div>
+
+    <div id="loading" class="loading-indicator" style="display: none;">
+        <div class="spinner"></div>
+        AI is thinking...
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/chat.js"></script>
+}
