@@ -1,0 +1,99 @@
+@page
+@model ExpensesModel
+@{
+    ViewData["Title"] = "Expenses";
+}
+
+<div class="page-header">
+    <h1>Expenses</h1>
+    <p class="subtitle">View and manage all expenses</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-error">
+        <strong>Error:</strong> @Model.ErrorMessage
+    </div>
+}
+
+<div class="card">
+    <div class="filter-section">
+        <label>Filter by Status:</label>
+        <div class="filter-buttons">
+            <a href="/Expenses" class="btn @(string.IsNullOrEmpty(Model.SelectedStatus) ? "btn-primary" : "btn-secondary")">All</a>
+            @foreach (var status in Model.Statuses)
+            {
+                <a href="/Expenses?status=@status.StatusName" 
+                   class="btn @(Model.SelectedStatus == status.StatusName ? "btn-primary" : "btn-secondary")">
+                    @status.StatusName
+                </a>
+            }
+        </div>
+    </div>
+
+    @if (Model.Expenses.Any())
+    {
+        <div class="table-responsive">
+            <table class="expense-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Reviewer</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var expense in Model.Expenses)
+                    {
+                        <tr>
+                            <td>@expense.ExpenseId</td>
+                            <td>@expense.UserName</td>
+                            <td>
+                                <span class="badge badge-category">@expense.CategoryName</span>
+                            </td>
+                            <td class="amount">@expense.FormattedAmount</td>
+                            <td>@expense.ExpenseDate.ToString("dd MMM yyyy")</td>
+                            <td>@(expense.Description ?? "-")</td>
+                            <td>
+                                <span class="badge badge-@expense.StatusName?.ToLower()">
+                                    @expense.StatusName
+                                </span>
+                            </td>
+                            <td>
+                                @if (expense.SubmittedAt.HasValue)
+                                {
+                                    @expense.SubmittedAt.Value.ToString("dd MMM yyyy HH:mm")
+                                }
+                                else
+                                {
+                                    <span>-</span>
+                                }
+                            </td>
+                            <td>@(expense.ReviewerName ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-summary">
+            <strong>Total: @Model.Expenses.Count expenses</strong>
+            <span>Total Amount: £@Model.Expenses.Sum(e => e.Amount).ToString("N2")</span>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No expenses found</h3>
+            <p>@(string.IsNullOrEmpty(Model.SelectedStatus) ? "Create your first expense from the dashboard" : $"No expenses with status '{Model.SelectedStatus}'")</p>
+            <a href="/" class="btn btn-primary">Go to Dashboard</a>
+        </div>
+    }
+</div>

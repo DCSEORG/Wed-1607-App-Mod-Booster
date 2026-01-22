@@ -1,0 +1,53 @@
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@inject ExpenseManagement.Services.ExpenseService ExpenseService
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Expense Management</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <a class="navbar-brand" href="/">
+                    <span class="logo">💰</span>
+                    <span class="brand-text">Expense Manager</span>
+                </a>
+                <ul class="nav-menu">
+                    <li><a href="/" class="@(ViewData["Title"]?.ToString() == "Dashboard" ? "active" : "")">Dashboard</a></li>
+                    <li><a href="/Expenses" class="@(ViewData["Title"]?.ToString() == "Expenses" ? "active" : "")">Expenses</a></li>
+                    <li><a href="/Approve" class="@(ViewData["Title"]?.ToString() == "Approve Expenses" ? "active" : "")">Approve</a></li>
+                    <li><a href="/Chat" class="@(ViewData["Title"]?.ToString() == "AI Assistant" ? "active" : "")">AI Chat</a></li>
+                    <li><a href="/swagger" target="_blank">API Docs</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        @if (!ExpenseService.IsConnected && !string.IsNullOrEmpty(ExpenseService.LastError))
+        {
+            <div class="error-banner">
+                <div class="container">
+                    <strong>⚠️ Database Connection Issue:</strong> @ExpenseService.LastError
+                    <span class="error-info">Showing dummy data for demonstration purposes.</span>
+                </div>
+            </div>
+        }
+    </header>
+
+    <main class="container">
+        @RenderBody()
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Expense Management System - Built with ASP.NET Core 8.0</p>
+        </div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
